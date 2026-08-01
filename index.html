@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 لعبة الأرقام</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 لعبة الأرقام</h1>
+        <div class="subtitle">✦ خمن الرقم السري ✦</div>
+
+        <!-- ====== اختيار الوضع ====== -->
+        <div id="modeSelector">
+            <div class="section">
+                <span class="section-title">🎮 اختر طريقة اللعب</span>
+                <div class="mode-grid">
+                    <button class="green" onclick="startGame('local')">💻 محلي (ضد الكمبيوتر)</button>
+                    <button class="blue" onclick="startGame('server')">🌐 خادم (مع الأصدقاء)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== وضع الخادم ====== -->
+        <div id="serverArea" class="hidden">
+            <div class="section">
+                <span class="section-title">🌐 وضع الخادم</span>
+                <div style="color:rgba(255,255,255,0.4);font-size:13px;margin-bottom:10px;">
+                    ⚠️ تأكد من تشغيل الخادم: <code style="background:rgba(255,255,255,0.05);padding:2px 8px;border-radius:4px;">node server.js</code>
+                </div>
+                <input type="text" id="serverName" placeholder="اسمك" value="لاعب">
+                <input type="text" id="serverSecret" placeholder="🔐 رقمك السري (3 أرقام)" maxlength="3" inputmode="numeric">
+                <button class="gold" onclick="connectToServer()" id="connectBtn">🔗 الاتصال بالخادم</button>
+                <div id="serverStatus" style="text-align:center;color:rgba(255,255,255,0.3);font-size:13px;margin-top:8px;">⏳ انتظر الاتصال...</div>
+            </div>
+
+            <div class="section">
+                <span class="section-title">🏠 الغرفة</span>
+                <button class="green" onclick="createServerRoom()" id="createRoomBtn" disabled>🆕 إنشاء غرفة</button>
+                <div class="flex" style="margin-top:10px;">
+                    <input type="text" id="joinRoomCode" placeholder="🔑 رمز الغرفة" maxlength="5" style="text-transform:uppercase;">
+                    <button class="blue" onclick="joinServerRoom()" id="joinRoomBtn" disabled>انضم</button>
+                </div>
+                <div id="serverPlayersList" style="text-align:center;color:rgba(255,255,255,0.5);font-size:13px;margin-top:8px;">👥 لا يوجد لاعبين</div>
+            </div>
+
+            <div id="serverGameArea" class="hidden">
+                <div class="section">
+                    <span class="section-title">🎯 غرفة: <span id="serverRoomDisplay" style="color:#f9d342;">-----</span></span>
+                    <div style="text-align:center;color:rgba(255,255,255,0.4);font-size:13px;">👥 <span id="serverPlayerCount">0</span> لاعب</div>
+                </div>
+
+                <div class="section">
+                    <span class="section-title">🎯 خمن رقم الآخر</span>
+                    <select id="serverTargets">
+                        <option value="">-- اختر لاعب --</option>
+                    </select>
+                    <div class="flex">
+                        <input type="text" id="serverGuess" placeholder="❓ 3 أرقام" maxlength="3" inputmode="numeric">
+                        <button class="gold" onclick="sendServerGuess()">خمن</button>
+                    </div>
+                </div>
+
+                <div id="serverLog" class="log-area">
+                    <div class="log-info">✨ انتظر بدء اللعبة...</div>
+                </div>
+
+                <button class="blue" onclick="leaveServerRoom()" style="background:#555;">🚪 مغادرة الغرفة</button>
+            </div>
+        </div>
+
+        <!-- ====== وضع اللعب المحلي ====== -->
+        <div id="localArea" class="hidden">
+            <div class="section">
+                <span class="section-title">👤 بياناتك</span>
+                <input type="text" id="localName" placeholder="اسمك" value="لاعب">
+                <input type="text" id="localSecret" placeholder="🔐 رقمك السري (3 أرقام)" maxlength="3" inputmode="numeric">
+            </div>
+            <button class="gold" onclick="startLocalGame()" id="localStartBtn">🚀 بدء اللعب</button>
+
+            <div id="localGameArea" class="hidden">
+                <div class="section">
+                    <span class="section-title">🔐 رقمك السري</span>
+                    <div class="secret-display" id="localMySecret">***</div>
+                    <div class="player-name-display">👤 <span id="localPlayerName">أنت</span></div>
+                </div>
+
+                <div class="section">
+                    <span class="section-title">🎯 خمن الرقم</span>
+                    <div class="flex">
+                        <input type="text" id="localGuess" placeholder="❓ 3 أرقام" maxlength="3" inputmode="numeric">
+                        <button class="gold" onclick="makeLocalGuess()">خمن</button>
+                    </div>
+                    <div class="turn-indicator active" id="localTurnIndicator">⏳ دورك!</div>
+                </div>
+
+                <div class="section">
+                    <span class="section-title">📋 تخميناتك</span>
+                    <div class="guess-grid" id="localGuessGrid">
+                        <div style="color:rgba(255,255,255,0.15);font-size:13px;width:100%;text-align:center;">لا توجد تخمينات بعد</div>
+                    </div>
+                </div>
+
+                <div id="localLog" class="log-area">
+                    <div class="log-info">✨ ابدأ التخمين...</div>
+                </div>
+
+                <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+                    <button class="blue" onclick="resetLocalGame()" style="flex:1;background:#555;">🔄 لعبة جديدة</button>
+                    <button class="danger" onclick="backToMenu()" style="flex:1;">🏠 القائمة</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== السجل العام ====== -->
+        <div id="mainLog" class="log-area" style="margin-top:10px;">
+            <div class="log-info">✨ مرحباً! اختر وضع اللعب</div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
