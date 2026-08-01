@@ -1,15 +1,13 @@
 app = "le3ba"
 
 [build]
-  builder = "nodejs"
+  builder = "heroku/buildpacks:20"
 
 [build.args]
   NPM_INSTALL = "npm install"
 
 [[services]]
-  http_checks = []
   internal_port = 3000
-  processes = ["app"]
   protocol = "tcp"
 
   [services.concurrency]
@@ -23,9 +21,3 @@ app = "le3ba"
   [[services.ports]]
     handlers = ["tls", "http"]
     port = 443
-
-  [[services.tcp_checks]]
-    grace_period = "1s"
-    interval = "15s"
-    restart_limit = 0
-    timeout = "2s"
